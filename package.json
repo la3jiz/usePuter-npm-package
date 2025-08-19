@@ -1,11 +1,11 @@
 {
   "name": "useputer",
-  "version": "0.0.6",
+  "version": "0.1.1",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "repository": {
-    "url": ""
+    "url": "https://github.com/la3jiz/usePuter-npm-package.git"
   },
   "scripts": {
     "build": "tsup"

@@ -1,147 +1,176 @@
-# usePuter
+# 🚀 Zustand Puter.js Store
 
-`usePuter` is a React hook and utility package that simplifies working with **PuterJS**. It provides a clean API for authentication, file system operations, AI features, and key-value storage.
+A **Zustand store wrapper** for [Puter.js](https://puter.com) that provides **state management and hooks** for authentication, file system operations, AI tools, and key-value storage — all inside your React applications.  
+
+This package simplifies working with the `window.puter` API by handling initialization, error states, and providing a typed Zustand store interface.
 
 ---
 
-## Installation
+## ✨ Features
+
+- 🔑 **Authentication**
+  - Sign in / Sign out
+  - Refresh & check auth status
+  - Get current user
+- 📂 **File System**
+  - Read / Write files
+  - Upload files
+  - Delete files
+  - List directory contents
+- 🤖 **AI**
+  - Chat with AI models
+  - Image-to-text conversion
+  - File + message feedback
+- 💾 **Key-Value Storage**
+  - Get / Set / Delete keys
+  - List & flush storage
+- 🪝 **React Hook**
+  - Powered by Zustand for reactive UI
+  - `usePuterStore()` to access state and methods
+- ⚡ **Auto Initialization**
+  - Includes a `ClientInit` component to auto-detect and initialize Puter.js
+
+---
+
+## 📦 Installation
 
 ```bash
-npm install use-puter
-# or
-yarn add use-puter
+npm install useputer
 
+or with yarn 
 
-Setup
+yarn add useputer
+```
 
-Before using the usePuter hook, initialize the client in your app by importing ClientInit at the root of your React or Next.js project.
-import React from "react";
-import ReactDOM from "react-dom";
-import { ClientInit } from "use-puter";
-import App from "./App";
+## SETUP
+```
+import ClientInit, { usePuterStore } from "zustand-puter-store";
 
-ReactDOM.render(
-  <ClientInit>
-    <App />
-  </ClientInit>,
-  document.getElementById("root")
-);
-
-Nextjs
-import { ClientInit } from "use-puter";
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function App() {
   return (
-    <html>
-      <body>
-        <ClientInit>{children}</ClientInit>
-      </body>
-    </html>
+    <>
+      <ClientInit />
+      <YourApp />
+    </>
   );
 }
+```
+## USAGE
+```
+import { usePuterStore } from "zustand-puter-store";
 
-Usage
+function AuthStatus() {
+  const { auth, isLoading, error } = usePuterStore();
 
-Import the hook wherever you need access to PuterJS functionality:
+  if (isLoading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
 
-import { usePuter } from "use-puter";
-
-function MyComponent() {
-  const puter = usePuter();
-
-  const handleSave = async () => {
-    await puter.fs.write("/notes.txt", "Hello PuterJS!");
-  };
-
-  return (
+  return auth.isAuthenticated ? (
     <div>
-      {puter.isLoading ? "Loading..." : "Ready!"}
-      <button onClick={handleSave}>Save</button>
+      <p>Signed in as {auth.user?.username}</p>
+      <button onClick={auth.signOut}>Sign Out</button>
     </div>
+  ) : (
+    <button onClick={auth.signIn}>Sign In</button>
   );
 }
+```
 
+## FILESYSTEM
+```
+const { fs } = usePuterStore();
 
-API
+// Write file
+await fs.write("/hello.txt", "Hello World");
 
-usePuter returns an object with the following properties:
+// Read file
+const blob = await fs.read("/hello.txt");
+console.log(await blob?.text());
 
-General
+// List directory
+const files = await fs.readDir("/");
+console.log(files);
 
-isLoading: boolean — Whether the client is loading.
+// Delete file
+await fs.delete("/hello.txt");
+```
+## AI CHAT
+```
+const { ai } = usePuterStore();
 
-error: any — Any error from PuterJS operations.
+// Chat with AI
+const response = await ai.chat("Write me a poem about the sea");
+console.log(response?.message.content);
 
-puterReady: boolean — Whether PuterJS is initialized.
+// Feedback (file + text)
+await ai.feedback("/document.txt", "Summarize this file");
 
-init(): Initializes PuterJS manually.
+// Image to text
+const text = await ai.img2txt(myImageFile);
+console.log(text);
+```
+## KEY VALUE STORE
+```
+const { kv } = usePuterStore();
 
-clearError(): Clears the current error.
+// Set a value
+await kv.set("theme", "dark");
 
-puter.auth.
-user: Current authenticated user.
+// Get a value
+const theme = await kv.get("theme");
 
-isAuthenticated: boolean — True if logged in.
+// List keys
+const keys = await kv.list("*");
+console.log(keys);
 
-signIn(): Sign in a user.
+// Flush storage
+await kv.flush();
+```
 
-signOut(): Sign out.
+auth
 
-refreshUser(): Refresh the current user data.
+user: PuterUser \| null — Current signed-in user
 
-checkAuthStatus(): Check authentication status.
+isAuthenticated: boolean — Whether the user is signed in
 
-getUser(): Returns user.
+signIn(): Promise<void> — Opens Puter.js sign-in dialog
 
-puter.fs.
-write(path, data) — Write a file (string | File | Blob).
+signOut(): Promise<void> — Signs the user out
 
-read(path) — Read a file.
+refreshUser(): Promise<void> — Refreshes user info
 
-readDir(path) — List files in a directory.
+checkAuthStatus(): Promise<boolean> — Checks if signed in
 
-upload(files) — Upload multiple files.
+getUser(): PuterUser \| null — Returns current user
 
-delete(path) — Delete a file.
+fs
 
-puter.ai.
-chat(prompt, imageURL?, testMode?, options?) — Chat with AI.
+write(path, data) — Write a file (string | File | Blob)
 
-feedback(path, message) — Send feedback for a file or chat.
+read(path) — Read file as Blob
 
-img2txt(image, testMode?) — Convert an image to texr
+readDir(path) — List directory contents
 
-puter.kv.
-get(key) — Get a value by key.
+upload(files) — Upload files (File[] | Blob[])
 
-set(key, value) — Set a key-value pair.
+delete(path) — Delete file
 
-delete(key) — Delete a key.
+ai
 
-list(pattern, returnValues?) — List keys matching a pattern.
+chat(prompt, imageURL?, testMode?, options?) — Chat with AI
 
-flush() — Clear all key-value entries.
+feedback(path, message) — Send file + message for feedback
 
-Example
+img2txt(image, testMode?) — Convert image to text
 
-function Notes() {
-  const puter = usePuter();
+kv
 
-  const saveNote = async () => {
-    await puter.fs.write("/notes.txt", "My new note");
-  };
+get(key) — Get value
 
-  const readNote = async () => {
-    const content = await puter.fs.read("/notes.txt");
-    console.log(content);
-  };
+set(key, value) — Store value
 
-  return (
-    <div>
-      <button onClick={saveNote}>Save Note</button>
-      <button onClick={readNote}>Read Note</button>
-    </div>
-  );
-}
+delete(key) — Delete key
 
+list(pattern, returnValues?) — List keys or items
 
+flush() — Clear storage
