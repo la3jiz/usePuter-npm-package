@@ -44,7 +44,7 @@ yarn add useputer
 
 ## SETUP
 ```
-import ClientInit, { usePuterStore } from "zustand-puter-store";
+import ClientInit, { usePuterStore } from "useputer";
 
 export default function App() {
   return (
@@ -57,7 +57,7 @@ export default function App() {
 ```
 ## USAGE
 ```
-import { usePuterStore } from "zustand-puter-store";
+import { usePuterStore } from "useputer";
 
 function AuthStatus() {
   const { auth, isLoading, error } = usePuterStore();
@@ -127,50 +127,10 @@ console.log(keys);
 await kv.flush();
 ```
 
-auth
+## 🛠️  API Reference
 
-user: PuterUser \| null — Current signed-in user
-
-isAuthenticated: boolean — Whether the user is signed in
-
-signIn(): Promise<void> — Opens Puter.js sign-in dialog
-
-signOut(): Promise<void> — Signs the user out
-
-refreshUser(): Promise<void> — Refreshes user info
-
-checkAuthStatus(): Promise<boolean> — Checks if signed in
-
-getUser(): PuterUser \| null — Returns current user
-
-fs
-
-write(path, data) — Write a file (string | File | Blob)
-
-read(path) — Read file as Blob
-
-readDir(path) — List directory contents
-
-upload(files) — Upload files (File[] | Blob[])
-
-delete(path) — Delete file
-
-ai
-
-chat(prompt, imageURL?, testMode?, options?) — Chat with AI
-
-feedback(path, message) — Send file + message for feedback
-
-img2txt(image, testMode?) — Convert image to text
-
-kv
-
-get(key) — Get value
-
-set(key, value) — Store value
-
-delete(key) — Delete key
-
-list(pattern, returnValues?) — List keys or items
-
-flush() — Clear storage
+| Key          | Type               | Description                                |
+| ------------ | ------------------ | ------------------------------------------ |
+| `isLoading`  | `boolean`          | Indicates if an async operation is running |
+| `error`      | `string` \| `null` | Error message if an operation fails        |
+| `puterReady` | `boolean`          | True when `window.puter` is detected       |
